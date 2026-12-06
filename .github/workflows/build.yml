@@ -7,14 +7,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '20'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
-      - name: Install and Sync
+          java-version: '17'
+      - name: Downgrade Capacitor to v6 for Older Android TV
         run: |
-          npm install
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npm run build
           npx cap sync android
       - name: Build APK
