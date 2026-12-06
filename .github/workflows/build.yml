@@ -11,8 +11,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
-      - uses: android-actions/setup-android@v3
+          java-version: '17'
       - name: Install and Sync
         run: |
           npm install
