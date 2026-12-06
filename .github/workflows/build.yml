@@ -12,11 +12,12 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Downgrade Capacitor to v6 for Older Android TV
+      - name: Clean Build with Capacitor 6
         run: |
+          rm -rf android
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npm run build
-          npx cap sync android
+          npx cap add android
       - name: Build APK
         run: |
           cd android
