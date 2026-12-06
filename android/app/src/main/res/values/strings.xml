@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MyTVOS</string>
+    <string name="title_activity_main">MyTVOS</string>
+    <string name="package_name">com.mytvos.launcher</string>
+    <string name="custom_url_scheme">com.mytvos.launcher</string>
+</resources>

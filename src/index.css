@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Cairo:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-ink-950 font-sans text-frost-100 antialiased;
+  }
+
+  [dir='rtl'] body,
+  [dir='rtl'] input,
+  [dir='rtl'] button {
+    font-family: 'Cairo', sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-frost-400/25;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply border border-white/10 bg-white/[0.055] shadow-glass backdrop-blur-xl;
+  }
+
+  /* Every remotely-focusable element gets this + data-focused for the glow ring */
+  .focusable {
+    @apply relative cursor-pointer outline-none transition-all duration-200 ease-out;
+  }
+  .focusable[data-focused='true'] {
+    @apply z-10 scale-[1.045];
+    box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.95), 0 0 24px rgba(56, 189, 248, 0.55), 0 16px 36px rgba(0, 0, 0, 0.65);
+  }
+  .focusable[data-focused='true'] .focus-dim {
+    @apply opacity-100;
+  }
+}
+
+.tv-noise {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
