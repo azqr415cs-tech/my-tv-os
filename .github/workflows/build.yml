@@ -21,19 +21,27 @@ jobs:
           sed -i 's/type="module"/defer/g' dist/index.html
           npx cap add android
           npx cap sync android
-      - name: Inject Native TV Launcher Java Bridge
+      - name: Inject Native TV Launcher and Real WiFi Bridge
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/><uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" \/>/' "$MANIFEST"
+          PERMS='<uses-permission android:name="android.permission.INTERNET" \/><uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" \/><uses-permission android:name="android.permission.ACCESS_WIFI_STATE" \/><uses-permission android:name="android.permission.CHANGE_WIFI_STATE" \/><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>'
+          sed -i "s|<uses-permission android:name=\"android.permission.INTERNET\" />|$PERMS|" "$MANIFEST"
           
           MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
           PKG_LINE=$(head -n 1 "$MAIN_ACT")
           cat << 'EOF' > "$MAIN_ACT"
           PACKAGE_PLACEHOLDER
 
+          import android.Manifest;
+          import android.content.Context;
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.content.pm.ResolveInfo;
+          import android.net.wifi.ScanResult;
+          import android.net.wifi.WifiConfiguration;
+          import android.net.wifi.WifiInfo;
+          import android.net.wifi.WifiManager;
+          import android.os.Build;
           import android.os.Bundle;
           import android.provider.Settings;
           import android.webkit.JavascriptInterface;
@@ -41,17 +49,100 @@ jobs:
           import com.getcapacitor.BridgeActivity;
           import org.json.JSONArray;
           import org.json.JSONObject;
+          import java.util.HashSet;
           import java.util.List;
+          import java.util.Set;
 
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                      requestPermissions(new String[]{
+                          Manifest.permission.ACCESS_FINE_LOCATION,
+                          Manifest.permission.ACCESS_COARSE_LOCATION
+                      }, 101);
+                  }
                   WebView webView = getBridge().getWebView();
-                  webView.addJavascriptInterface(new TvNativeBridge(), "TvNative"); } @Override public void onBackPressed() { getBridge().getWebView().evaluateJavascript("if(window.__handleTvBack) window.__handleTvBack();", null);
+                  webView.addJavascriptInterface(new TvNativeBridge(), "TvNative");
+              }
+
+              @Override
+              public void onBackPressed() {
+                  getBridge().getWebView().evaluateJavascript("if(window.__handleTvBack) window.__handleTvBack();", null);
               }
 
               public class TvNativeBridge {
+                  @JavascriptInterface
+                  public String scanWifi() {
+                      JSONArray arr = new JSONArray();
+                      try {
+                          WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                          if (wm != null) {
+                              if (!wm.isWifiEnabled()) wm.setWifiEnabled(true);
+                              wm.startScan();
+                              List<ScanResult> results = wm.getScanResults();
+                              Set<String> seen = new HashSet<>();
+                              int idx = 1;
+                              for (ScanResult sr : results) {
+                                  if (sr.SSID == null || sr.SSID.isEmpty() || seen.contains(sr.SSID)) continue;
+                                  seen.add(sr.SSID);
+                                  JSONObject obj = new JSONObject();
+                                  obj.put("id", "real_" + (idx++));
+                                  obj.put("ssid", sr.SSID);
+                                  int level = WifiManager.calculateSignalLevel(sr.level, 3) + 1;
+                                  obj.put("strength", level);
+                                  boolean sec = sr.capabilities != null && (sr.capabilities.contains("WEP") || sr.capabilities.contains("PSK") || sr.capabilities.contains("EAP") || sr.capabilities.contains("SAE"));
+                                  obj.put("secured", sec);
+                                  arr.put(obj);
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      return arr.toString();
+                  }
+
+                  @JavascriptInterface
+                  public String getCurrentWifi() {
+                      try {
+                          WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                          if (wm != null) {
+                              WifiInfo info = wm.getConnectionInfo();
+                              if (info != null && info.getSSID() != null) {
+                                  return info.getSSID().replace("\"", "");
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      return "";
+                  }
+
+                  @JavascriptInterface
+                  public boolean connectWifi(String ssid, String password) {
+                      try {
+                          WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                          if (wm != null) {
+                              if (!wm.isWifiEnabled()) wm.setWifiEnabled(true);
+                              if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                                  WifiConfiguration conf = new WifiConfiguration();
+                                  conf.SSID = "\"" + ssid + "\"";
+                                  if (password == null || password.isEmpty()) {
+                                      conf.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE);
+                                  } else {
+                                      conf.preSharedKey = "\"" + password + "\"";
+                                  }
+                                  int netId = wm.addNetwork(conf);
+                                  if (netId != -1) {
+                                      wm.disconnect();
+                                      wm.enableNetwork(netId, true);
+                                      wm.reconnect();
+                                      return true;
+                                  }
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      openWifi();
+                      return true;
+                  }
+
                   @JavascriptInterface
                   public void openWifi() {
                       try {
@@ -99,54 +190,3 @@ jobs:
                                   if (launch != null) {
                                       launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                       startActivity(launch);
-                                      return true;
-                                  }
-                              }
-                          }
-                      } catch (Exception ignored) {}
-                      return false;
-                  }
-
-                  @JavascriptInterface
-                  public String getInstalledApps() {
-                      JSONArray arr = new JSONArray();
-                      try {
-                          PackageManager pm = getPackageManager();
-                          Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
-                          mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-                          List<ResolveInfo> apps = pm.queryIntentActivities(mainIntent, 0);
-                          for (ResolveInfo info : apps) {
-                              String pkg = info.activityInfo.packageName;
-                              if (pkg.equals(getPackageName())) continue;
-                              JSONObject obj = new JSONObject();
-                              obj.put("name", info.loadLabel(pm).toString());
-                              obj.put("pkg", pkg);
-                              arr.put(obj);
-                          }
-                      } catch (Exception ignored) {}
-                      return arr.toString();
-                  }
-
-                  @JavascriptInterface
-                  public void launchByPackage(String pkg) {
-                      try {
-                          Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
-                          if (launch != null) {
-                              launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                              startActivity(launch);
-                          }
-                      } catch (Exception ignored) {}
-                  }
-              }
-          }
-          EOF
-          sed -i "s|PACKAGE_PLACEHOLDER|$PKG_LINE|" "$MAIN_ACT"
-      - name: Build APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MyTVOS-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk

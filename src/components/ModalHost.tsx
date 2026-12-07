@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { X, Wifi, Eye, EyeOff, Delete, Lock, Bell, Play } from 'lucide-react';
 import { useApp } from '@/state/AppContext';
 import { NOTIFICATIONS } from '@/data/content';
@@ -84,8 +84,8 @@ export function ModalHost({ modal, onClose, bind, focusId, onPinUnlocked }: Prop
               type={showPwd ? 'text' : 'password'}
               value={pwd}
               onChange={(e) => { setPwd(e.target.value); setError(false); }}
-              onKeyDown={(e) => { if (e.key === 'Enter' && pwd.length >= 8) setCurrentSsid(modal.ssid); if (e.key === 'Enter' && pwd.length < 8) setError(true); }}
-              placeholder="••••••••"
+              onKeyDown={(e) => { if (e.key === 'Enter' && pwd.length >= 8) (window as any).TvNative?.connectWifi(modal.ssid, pwd); setCurrentSsid(modal.ssid); if (e.key === 'Enter' && pwd.length < 8) setError(true); }}
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
               className={`w-full rounded-2xl border bg-white/[0.06] px-5 py-4 font-mono text-lg text-frost-100 outline-none transition-colors focus:border-accent-400/60 ${error ? 'border-rose-500' : 'border-white/10'}`}
             />
             <button onClick={() => setShowPwd((s) => !s)} className="absolute end-4 top-1/2 -translate-y-1/2 text-frost-400">
@@ -97,7 +97,7 @@ export function ModalHost({ modal, onClose, bind, focusId, onPinUnlocked }: Prop
             <button {...bind('modal-cancel', onClose)} className="focusable flex-1 rounded-2xl border border-white/10 bg-white/[0.05] py-3.5 text-sm font-bold text-frost-200">{t('cancel')}</button>
             <button
               {...bind('modal-connect', () => {
-                if (pwd.length >= 8) { setCurrentSsid(modal.ssid); onClose(); } else setError(true);
+                if (pwd.length >= 8) { (window as any).TvNative?.connectWifi(modal.ssid, pwd); setCurrentSsid(modal.ssid); onClose(); } else setError(true);
               })}
               className="focusable flex-1 rounded-2xl bg-accent-500 py-3.5 text-sm font-bold text-ink-950"
             >
@@ -201,7 +201,7 @@ export function ModalHost({ modal, onClose, bind, focusId, onPinUnlocked }: Prop
             <AppIcon icon={a.icon} className="h-12 w-12 text-white" />
           </div>
           <h3 className="text-2xl font-extrabold text-white">{t(a.nameKey as never)}</h3>
-          <p className="mt-2 text-sm text-frost-400">{a.size} · {t('installed')}</p>
+          <p className="mt-2 text-sm text-frost-400">{a.size} آ· {t('installed')}</p>
           <div className="mt-6 flex gap-3">
             <button {...bind('modal-close', onClose)} className="focusable flex-1 rounded-2xl border border-white/10 bg-white/[0.05] py-3.5 text-sm font-bold text-frost-200">{t('close')}</button>
             <button {...bind('modal-launch', () => { onClose(); })} className="focusable flex flex-1 items-center justify-center gap-2 rounded-2xl bg-accent-500 py-3.5 text-sm font-bold text-ink-950">
@@ -233,7 +233,7 @@ export function ModalHost({ modal, onClose, bind, focusId, onPinUnlocked }: Prop
             </div>
           </div>
           <div className="flex items-center justify-between p-5">
-            <span className="text-sm text-frost-300">{ch.viewers} {t('viewers')} · {t('nowPlaying')}</span>
+            <span className="text-sm text-frost-300">{ch.viewers} {t('viewers')} آ· {t('nowPlaying')}</span>
             <button {...bind('modal-watch', onClose)} className="focusable flex items-center gap-2 rounded-2xl bg-accent-500 px-7 py-3 text-sm font-bold text-ink-950">
               <Play className="h-4 w-4 fill-current" /> {t('watchNow')}
             </button>

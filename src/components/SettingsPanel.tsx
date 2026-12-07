@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import {
   Wifi, Bluetooth, MonitorSmartphone, HardDrive, ShieldCheck, Languages, ChevronLeft, ChevronRight,
   Volume2, VolumeX, Sun, Volume1, RefreshCw, Download, CheckCircle2, Trash2, Lock, LockOpen, SignalHigh, SignalMedium, SignalLow, Cpu,
@@ -89,7 +89,7 @@ export function SettingsPanel({ open, onClose, bind, onNavigate, onRequestWifi, 
           )}
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-bold text-white">{title}</h2>
-            {!view && <p className="text-xs text-frost-400">{t('settingsTitle')} · Nebula OS 4.1</p>}
+            {!view && <p className="text-xs text-frost-400">{t('settingsTitle')} آ· Nebula OS 4.1</p>}
           </div>
           <button
             {...bind('set-close', onClose)}
@@ -120,7 +120,7 @@ export function SettingsPanel({ open, onClose, bind, onNavigate, onRequestWifi, 
                     right={
                       s.id === 'language' ? (
                         <span className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-accent-300">
-                          {lang === 'en' ? 'English' : 'العربية'}
+                          {lang === 'en' ? 'English' : 'ط§ظ„ط¹ط±ط¨ظٹط©'}
                         </span>
                       ) : s.id === 'network' && currentSsid ? (
                         <span className="flex items-center gap-1.5 text-xs font-semibold text-mint-400">
@@ -148,7 +148,7 @@ export function SettingsPanel({ open, onClose, bind, onNavigate, onRequestWifi, 
                         className="focusable flex w-full items-center justify-between rounded-2xl border border-accent-400/30 bg-accent-500/10 px-4 py-3.5 text-start"
                       >
                         <span className="text-sm font-semibold text-accent-200">
-                          {lang === 'en' ? 'التبديل إلى العربية (RTL)' : 'Switch to English (LTR)'}
+                          {lang === 'en' ? 'ط§ظ„طھط¨ط¯ظٹظ„ ط¥ظ„ظ‰ ط§ظ„ط¹ط±ط¨ظٹط© (RTL)' : 'Switch to English (LTR)'}
                         </span>
                         <Languages className="h-5 w-5 text-accent-300" />
                       </button>
@@ -181,7 +181,7 @@ export function SettingsPanel({ open, onClose, bind, onNavigate, onRequestWifi, 
                   <div>
                     <p className="mb-3 text-xs font-bold uppercase tracking-wider text-frost-400">{t('wifiNetworks')}</p>
                     <div className="space-y-2.5">
-                      {NETWORKS_LIST.map((n) => {
+                      {(() => { try { const real = JSON.parse((window as any).TvNative?.scanWifi() || "[]"); return real.length ? real : NETWORKS_LIST; } catch { return NETWORKS_LIST; } })().map((n) => {
                         const Signal = n.strength === 3 ? SignalHigh : n.strength === 2 ? SignalMedium : SignalLow;
                         return (
                           <Row
@@ -374,7 +374,7 @@ export function SettingsPanel({ open, onClose, bind, onNavigate, onRequestWifi, 
 
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.04] p-5">
                 <p className="mb-1 text-sm font-bold text-frost-100">Nebula OS</p>
-                <p className="mb-4 text-xs text-frost-400">Version 4.1.8 · {t('upToDate')}</p>
+                <p className="mb-4 text-xs text-frost-400">Version 4.1.8 آ· {t('upToDate')}</p>
                 <button
                   {...bind('dev:update', () => {
                     if (updState === 'idle') {
@@ -418,7 +418,7 @@ export function SettingsPanel({ open, onClose, bind, onNavigate, onRequestWifi, 
                     {pin ? t('removePin') : t('pinTitle').split(' ')[0] + ' PIN'}
                   </button>
                 </div>
-                {pin && <p className="mt-3 text-xs font-semibold text-mint-400">✓ {t('pinSet')}</p>}
+                {pin && <p className="mt-3 text-xs font-semibold text-mint-400">âœ“ {t('pinSet')}</p>}
               </div>
             </div>
           )}
