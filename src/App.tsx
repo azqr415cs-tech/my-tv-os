@@ -102,7 +102,7 @@ function TV() {
     <div ref={screenRef} dir={dir} onClickCapture={handleGlobalClick} className="relative flex h-full w-full flex-col overflow-hidden bg-[#070a12]">
       <StatusBar bind={bind} onOpen={(o) => {
         if (o === 'notifications') setModal({ type: 'notifications' });
-        else openSettings(o === 'settings-network' ? 'network' : 'bluetooth');
+        else openSettings(o === 'bluetooth' ? 'bluetooth' : 'network');
       }} />
       <main className="relative z-10 flex-1 overflow-y-auto" data-nav-disabled={overlay ? 'true' : undefined}>
         <HeroBanner bind={bind} onLaunchApp={(appId) => handleHomeAction(appId === 'hero' ? 'app:hero' : 'app:info')} />
