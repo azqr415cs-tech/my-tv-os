@@ -1,4 +1,4 @@
-name: Build Android APK
+﻿name: Build Android APK
 on: [push]
 jobs:
   build:
@@ -48,7 +48,7 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   WebView webView = getBridge().getWebView();
-                  webView.addJavascriptInterface(new TvNativeBridge(), "TvNative");
+                  webView.addJavascriptInterface(new TvNativeBridge(), "TvNative"); } @Override public void onBackPressed() { getBridge().getWebView().evaluateJavascript("if(window.__handleTvBack) window.__handleTvBack();", null);
               }
 
               public class TvNativeBridge {
