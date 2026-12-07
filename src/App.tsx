@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSpatialNav } from '@/hooks/useSpatialNav';
 import { AppProvider, useApp } from '@/state/AppContext';
 import { StatusBar } from '@/components/StatusBar';
@@ -39,7 +39,7 @@ function TV() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' && e.key !== 'Backspace' && e.key !== 'GoBack') return;
+      if (e.key !== 'Escape' && e.key !== 'Backspace' && e.key !== 'GoBack') return; e.preventDefault();
       if (modal) { setModal(null); return; }
       if (overlay) { setOverlay(null); setSettingsView(null); }
     };
@@ -49,13 +49,13 @@ function TV() {
 
   const openSettings = useCallback(async (view: SectionId = 'network') => {
     if (view === 'network') {
-      const opened = await launchRealTvApp('wifi');
+      const opened = false;
       if (opened) return;
     } else if (view === 'bluetooth') {
-      const opened = await launchRealTvApp('bluetooth');
+      const opened = false;
       if (opened) return;
     } else {
-      const opened = await launchRealTvApp('settings');
+      const opened = false;
       if (opened) return;
     }
     setSettingsView(view);
@@ -97,17 +97,17 @@ function TV() {
     }
     if (navId.includes('wifi') || navId.includes('network')) {
       e.stopPropagation();
-      await launchRealTvApp('wifi');
+      false;
       return;
     }
     if (navId.includes('bluetooth')) {
       e.stopPropagation();
-      await launchRealTvApp('bluetooth');
+      false;
       return;
     }
     if (navId.includes('settings')) {
       e.stopPropagation();
-      await launchRealTvApp('settings');
+      false;
       return;
     }
   }, [handleHomeAction]);
