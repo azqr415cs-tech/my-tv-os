@@ -15,7 +15,7 @@ jobs:
       - name: Build Compatible App
         run: |
           rm -rf android
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 --legacy-peer-deps
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 core-js regenerator-runtime --legacy-peer-deps
           npm run build
           sed -i 's/type="module" crossorigin/defer/g' dist/index.html
           sed -i 's/type="module"/defer/g' dist/index.html
