@@ -26,12 +26,10 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           PERMS='<uses-permission android:name="android.permission.INTERNET" \/><uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" \/><uses-permission android:name="android.permission.ACCESS_WIFI_STATE" \/><uses-permission android:name="android.permission.CHANGE_WIFI_STATE" \/><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" \/>'
           sed -i "s|<uses-permission android:name=\"android.permission.INTERNET\" />|$PERMS|" "$MANIFEST"
-          
           MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
           PKG_LINE=$(head -n 1 "$MAIN_ACT")
           cat << 'EOF' > "$MAIN_ACT"
           PACKAGE_PLACEHOLDER
-
           import android.Manifest;
           import android.content.Context;
           import android.content.Intent;
@@ -58,13 +56,9 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                      requestPermissions(new String[]{
-                          Manifest.permission.ACCESS_FINE_LOCATION,
-                          Manifest.permission.ACCESS_COARSE_LOCATION
-                      }, 101);
+                      requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 101);
                   }
-                  WebView webView = getBridge().getWebView();
-                  webView.addJavascriptInterface(new TvNativeBridge(), "TvNative");
+                  getBridge().getWebView().addJavascriptInterface(new TvNativeBridge(), "TvNative");
               }
 
               @Override
@@ -81,17 +75,15 @@ jobs:
                           if (wm != null) {
                               if (!wm.isWifiEnabled()) wm.setWifiEnabled(true);
                               wm.startScan();
-                              List<ScanResult> results = wm.getScanResults();
                               Set<String> seen = new HashSet<>();
                               int idx = 1;
-                              for (ScanResult sr : results) {
+                              for (ScanResult sr : wm.getScanResults()) {
                                   if (sr.SSID == null || sr.SSID.isEmpty() || seen.contains(sr.SSID)) continue;
                                   seen.add(sr.SSID);
                                   JSONObject obj = new JSONObject();
                                   obj.put("id", "real_" + (idx++));
                                   obj.put("ssid", sr.SSID);
-                                  int level = WifiManager.calculateSignalLevel(sr.level, 3) + 1;
-                                  obj.put("strength", level);
+                                  obj.put("strength", WifiManager.calculateSignalLevel(sr.level, 3) + 1);
                                   boolean sec = sr.capabilities != null && (sr.capabilities.contains("WEP") || sr.capabilities.contains("PSK") || sr.capabilities.contains("EAP") || sr.capabilities.contains("SAE"));
                                   obj.put("secured", sec);
                                   arr.put(obj);
@@ -105,11 +97,8 @@ jobs:
                   public String getCurrentWifi() {
                       try {
                           WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                          if (wm != null) {
-                              WifiInfo info = wm.getConnectionInfo();
-                              if (info != null && info.getSSID() != null) {
-                                  return info.getSSID().replace("\"", "");
-                              }
+                          if (wm != null && wm.getConnectionInfo() != null && wm.getConnectionInfo().getSSID() != null) {
+                              return wm.getConnectionInfo().getSSID().replace("\"", "");
                           }
                       } catch (Exception ignored) {}
                       return "";
@@ -124,11 +113,8 @@ jobs:
                               if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                                   WifiConfiguration conf = new WifiConfiguration();
                                   conf.SSID = "\"" + ssid + "\"";
-                                  if (password == null || password.isEmpty()) {
-                                      conf.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE);
-                                  } else {
-                                      conf.preSharedKey = "\"" + password + "\"";
-                                  }
+                                  if (password == null || password.isEmpty()) conf.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE);
+                                  else conf.preSharedKey = "\"" + password + "\"";
                                   int netId = wm.addNetwork(conf);
                                   if (netId != -1) {
                                       wm.disconnect();
@@ -145,45 +131,44 @@ jobs:
 
                   @JavascriptInterface
                   public void openWifi() {
-                      try {
-                          Intent intent = new Intent(Settings.ACTION_WIFI_SETTINGS);
-                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(intent);
-                      } catch (Exception e) {
-                          openSettings();
-                      }
+                      try { startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { openSettings(); }
                   }
 
                   @JavascriptInterface
                   public void openBluetooth() {
-                      try {
-                          Intent intent = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
-                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(intent);
-                      } catch (Exception e) {
-                          openSettings();
-                      }
+                      try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { openSettings(); }
                   }
 
                   @JavascriptInterface
                   public void openSettings() {
-                      try {
-                          Intent intent = new Intent(Settings.ACTION_SETTINGS);
-                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(intent);
-                      } catch (Exception ignored) {}
+                      try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
                   }
 
                   @JavascriptInterface
                   public boolean launchApp(String keyword) {
                       try {
                           PackageManager pm = getPackageManager();
-                          Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
-                          mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
-                          List<ResolveInfo> apps = pm.queryIntentActivities(mainIntent, 0);
+                          List<ResolveInfo> apps = pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER), 0);
                           String q = keyword.toLowerCase();
                           for (ResolveInfo info : apps) {
-                              String pkg = info.activityInfo.packageName.toLowerCase();
-                              String label = info.loadLabel(pm).toString().toLowerCase();
-                              if (pkg.contains(q) || label.contains(q)) {
+                              if (info.activityInfo.packageName.toLowerCase().contains(q) || info.loadLabel(pm).toString().toLowerCase().contains(q)) {
                                   Intent launch = pm.getLaunchIntentForPackage(info.activityInfo.packageName);
+                                  if (launch != null) { startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; }
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      return false;
+                  }
+              }
+          }
+          EOF
+          sed -i "s|PACKAGE_PLACEHOLDER|$PKG_LINE|" "$MAIN_ACT"
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyTVOS-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
