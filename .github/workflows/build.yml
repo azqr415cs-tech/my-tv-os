@@ -187,6 +187,3 @@ jobs:
                               String label = info.loadLabel(pm).toString().toLowerCase();
                               if (pkg.contains(q) || label.contains(q)) {
                                   Intent launch = pm.getLaunchIntentForPackage(info.activityInfo.packageName);
-                                  if (launch != null) {
-                                      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                      startActivity(launch);
