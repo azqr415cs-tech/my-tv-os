@@ -2,12 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Smart TV OS Launcher UI</title>
-    <meta property="og:image" content="https://bolt.new/static/og_default.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />
+    <script>
+      window.onerror = function(msg, url, line) {
+        document.body.innerHTML = '<div style="background:black;color:#ff5555;padding:30px;font-size:24px;direction:ltr;">ERROR: ' + msg + '<br>Line: ' + line + '</div>';
+      };
+    </script>
   </head>
   <body>
     <div id="root"></div>
