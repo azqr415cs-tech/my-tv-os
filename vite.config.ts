@@ -8,6 +8,12 @@ export default defineConfig({
   build: {
     target: 'es2015',
     minify: false,
+    rollupOptions: {
+      output: {
+        format: 'iife',
+        inlineDynamicImports: true,
+      },
+    },
   },
   resolve: {
     alias: {
