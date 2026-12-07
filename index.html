@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Smart TV OS Launcher UI</title>
     <script>
+      if (!Object.getOwnPropertyDescriptors) {
+        Object.getOwnPropertyDescriptors = function(obj) {
+          var res = {};
+          Object.getOwnPropertyNames(obj).forEach(function(key) {
+            res[key] = Object.getOwnPropertyDescriptor(obj, key);
+          });
+          return res;
+        };
+      }
       if (!window.queueMicrotask) {
         window.queueMicrotask = function(cb) { Promise.resolve().then(cb); };
       }
