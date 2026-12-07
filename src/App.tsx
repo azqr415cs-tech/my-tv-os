@@ -47,7 +47,17 @@ function TV() {
     return () => window.removeEventListener('keydown', onKey);
   }, [modal, overlay]);
 
-  const openSettings = useCallback((view: SectionId = 'network') => {
+  const openSettings = useCallback(async (view: SectionId = 'network') => {
+    if (view === 'network') {
+      const opened = await launchRealTvApp('wifi');
+      if (opened) return;
+    } else if (view === 'bluetooth') {
+      const opened = await launchRealTvApp('bluetooth');
+      if (opened) return;
+    } else {
+      const opened = await launchRealTvApp('settings');
+      if (opened) return;
+    }
     setSettingsView(view);
     setOverlay('settings');
     setTimeout(() => focusId('set:close-root', false), 60);
@@ -69,7 +79,6 @@ function TV() {
       }
       const opened = await launchRealTvApp(appId);
       if (!opened) {
-        showToast(`جاري فتح ${appId}... (غير مثبت على الشاشة)`);
         const app = APPS.find((a) => a.id === appId);
         if (app) setModal({ type: 'app', app });
       }
@@ -77,7 +86,6 @@ function TV() {
     }
   }, [showToast, t]);
 
-  // Intercept clicks on any app tile across HomeRows and AppsDrawer
   const handleGlobalClick = useCallback(async (e: React.MouseEvent) => {
     const target = (e.target as HTMLElement).closest('[data-nav-id]') as HTMLElement | null;
     if (!target) return;
@@ -85,6 +93,22 @@ function TV() {
     if (navId.startsWith('app:') && navId !== 'app:__all') {
       e.stopPropagation();
       await handleHomeAction(navId);
+      return;
+    }
+    if (navId.includes('wifi') || navId.includes('network')) {
+      e.stopPropagation();
+      await launchRealTvApp('wifi');
+      return;
+    }
+    if (navId.includes('bluetooth')) {
+      e.stopPropagation();
+      await launchRealTvApp('bluetooth');
+      return;
+    }
+    if (navId.includes('settings')) {
+      e.stopPropagation();
+      await launchRealTvApp('settings');
+      return;
     }
   }, [handleHomeAction]);
 

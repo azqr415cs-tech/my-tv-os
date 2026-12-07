@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Smart TV OS Launcher UI</title>
     <script>
+      if (!window.Capacitor) window.Capacitor = {};
+      if (!window.Capacitor.triggerEvent) window.Capacitor.triggerEvent = function() {};
       if (!Object.getOwnPropertyDescriptors) {
         Object.getOwnPropertyDescriptors = function(obj) {
           var res = {};
@@ -31,9 +33,6 @@
           });
         };
       }
-      window.onerror = function(msg, url, line, col, err) {
-        document.body.innerHTML = '<div style="background:black;color:#ff5555;padding:30px;font-size:20px;direction:ltr;">ERROR: ' + msg + '<br>Line: ' + line + '<br>Stack: ' + (err && err.stack ? err.stack : '') + '</div>';
-      };
     </script>
   </head>
   <body>
