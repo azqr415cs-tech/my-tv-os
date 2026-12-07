@@ -15,13 +15,12 @@ function TV() {
   const { t, dir, pin } = useApp();
   const screenRef = useRef<HTMLDivElement>(null);
 
-  // which layer owns keyboard nav: home | drawer | settings | modal
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [settingsView, setSettingsView] = useState<SectionId | null>(null);
   const [modal, setModal] = useState<ModalKind>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const navEnabled = !modal; // modal handles its own focus via bind too; keep single nav anyway
+  const navEnabled = !modal;
 
   const {
     focusedId,
@@ -38,7 +37,6 @@ function TV() {
     return () => clearTimeout(id);
   }, []);
 
-  // Esc / TV Back pops the topmost layer
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' && e.key !== 'Backspace' && e.key !== 'GoBack') return;
@@ -71,23 +69,32 @@ function TV() {
       }
       const opened = await launchRealTvApp(appId);
       if (!opened) {
+        showToast(`جاري فتح ${appId}... (غير مثبت على الشاشة)`);
         const app = APPS.find((a) => a.id === appId);
         if (app) setModal({ type: 'app', app });
       }
       return;
     }
-    if (id.startsWith('ch:')) {
-      return; // handled by onClick with channel object
-    }
   }, [showToast, t]);
+
+  // Intercept clicks on any app tile across HomeRows and AppsDrawer
+  const handleGlobalClick = useCallback(async (e: React.MouseEvent) => {
+    const target = (e.target as HTMLElement).closest('[data-nav-id]') as HTMLElement | null;
+    if (!target) return;
+    const navId = target.getAttribute('data-nav-id') || '';
+    if (navId.startsWith('app:') && navId !== 'app:__all') {
+      e.stopPropagation();
+      await handleHomeAction(navId);
+    }
+  }, [handleHomeAction]);
 
   return (
     <div
       ref={screenRef}
       dir={dir}
+      onClickCapture={handleGlobalClick}
       className="relative flex h-full w-full flex-col overflow-hidden bg-ink-950"
     >
-      {/* ambient background */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -start-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-accent-500/[0.13] blur-[130px]" />
         <div className="absolute -end-32 top-1/3 h-[30rem] w-[30rem] rounded-full bg-indigo-600/[0.10] blur-[130px]" />
@@ -109,14 +116,12 @@ function TV() {
         />
       </main>
 
-      {/* bottom hint bar */}
       <footer className="pointer-events-none absolute bottom-4 z-10 w-full text-center">
         <span className="rounded-full border border-white/10 bg-ink-900/70 px-5 py-2 text-xs text-frost-300 backdrop-blur-md">
           {t('remoteHint')}
         </span>
       </footer>
 
-      {/* overlays (nav scope switches to these) */}
       <div data-nav-disabled={overlay === 'apps' ? undefined : 'true'} style={{ display: overlay === 'apps' ? undefined : 'none' }}>
         <AppsDrawer
           open={overlay === 'apps'}
@@ -146,14 +151,12 @@ function TV() {
         onPinUnlocked={() => setSettingsView('security')}
       />
 
-      {/* toast */}
       {toast && (
         <div className="absolute bottom-20 start-1/2 z-[60] -translate-x-1/2 animate-popIn rounded-2xl border border-accent-400/30 bg-ink-850/95 px-6 py-3.5 text-sm font-semibold text-accent-200 shadow-glass backdrop-blur-xl">
           {toast}
         </div>
       )}
 
-      {/* parental lock badge */}
       {pin && (
         <div className="pointer-events-none absolute end-10 bottom-16 z-10 flex items-center gap-1.5 rounded-full border border-mint-500/30 bg-mint-500/10 px-3 py-1.5 text-[11px] font-bold text-mint-400">
           <LockSmall /> {t('pinSet').split(' ')[0]}
