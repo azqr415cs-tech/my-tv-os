@@ -8,6 +8,7 @@ import { AppsDrawer } from '@/components/AppsDrawer';
 import { SettingsPanel } from '@/components/SettingsPanel';
 import { ModalHost, type ModalKind } from '@/components/ModalHost';
 import { APPS } from '@/data/content';
+import { launchRealTvApp } from './tvLauncher';
 import type { ChannelInfo, Overlay, SectionId } from '@/types';
 
 function TV() {
@@ -37,10 +38,10 @@ function TV() {
     return () => clearTimeout(id);
   }, []);
 
-  // Esc pops the topmost layer
+  // Esc / TV Back pops the topmost layer
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' && e.key !== 'Backspace' && e.key !== 'GoBack') return;
       if (modal) { setModal(null); return; }
       if (overlay) { setOverlay(null); setSettingsView(null); }
     };
@@ -54,14 +55,25 @@ function TV() {
     setTimeout(() => focusId('set:close-root', false), 60);
   }, [focusId]);
 
-  const handleHomeAction = useCallback((id: string) => {
+  const handleHomeAction = useCallback(async (id: string) => {
     if (id.startsWith('app:')) {
       const appId = id.slice(4);
-      if (appId === '__all') return;
-      if (appId === 'hero') { showToast(`${t('nowPlaying')}: ${t('heroTitle')}`); return; }
-      if (appId === 'info') { showToast(t('watchTrailer')); return; }
-      const app = APPS.find((a) => a.id === appId);
-      if (app) setModal({ type: 'app', app });
+      if (appId === '__all') { setOverlay('apps'); return; }
+      if (appId === 'hero') {
+        const opened = await launchRealTvApp('youtube');
+        if (!opened) showToast(`${t('nowPlaying')}: ${t('heroTitle')}`);
+        return;
+      }
+      if (appId === 'info') {
+        const opened = await launchRealTvApp('browser');
+        if (!opened) showToast(t('watchTrailer'));
+        return;
+      }
+      const opened = await launchRealTvApp(appId);
+      if (!opened) {
+        const app = APPS.find((a) => a.id === appId);
+        if (app) setModal({ type: 'app', app });
+      }
       return;
     }
     if (id.startsWith('ch:')) {
