@@ -12,15 +12,135 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Full TV Launcher App
+      - name: Build Web and Android Project
         run: |
           rm -rf android
-          npm install react@18.3.1 react-dom@18.3.1 @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app-launcher@6 core-js regenerator-runtime tailwindcss@3 postcss autoprefixer --legacy-peer-deps
+          npm install react@18.3.1 react-dom@18.3.1 @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 core-js regenerator-runtime tailwindcss@3 postcss autoprefixer --legacy-peer-deps
           npm run build
           sed -i 's/type="module" crossorigin/defer/g' dist/index.html
           sed -i 's/type="module"/defer/g' dist/index.html
           npx cap add android
           npx cap sync android
+      - name: Inject Native TV Launcher Java Bridge
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/><uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" \/>/' "$MANIFEST"
+          
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+          PKG_LINE=$(head -n 1 "$MAIN_ACT")
+          cat << 'EOF' > "$MAIN_ACT"
+          PACKAGE_PLACEHOLDER
+
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
+          import android.os.Bundle;
+          import android.provider.Settings;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.util.List;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView webView = getBridge().getWebView();
+                  webView.addJavascriptInterface(new TvNativeBridge(), "TvNative");
+              }
+
+              public class TvNativeBridge {
+                  @JavascriptInterface
+                  public void openWifi() {
+                      try {
+                          Intent intent = new Intent(Settings.ACTION_WIFI_SETTINGS);
+                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(intent);
+                      } catch (Exception e) {
+                          openSettings();
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void openBluetooth() {
+                      try {
+                          Intent intent = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(intent);
+                      } catch (Exception e) {
+                          openSettings();
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void openSettings() {
+                      try {
+                          Intent intent = new Intent(Settings.ACTION_SETTINGS);
+                          intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(intent);
+                      } catch (Exception ignored) {}
+                  }
+
+                  @JavascriptInterface
+                  public boolean launchApp(String keyword) {
+                      try {
+                          PackageManager pm = getPackageManager();
+                          Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
+                          mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+                          List<ResolveInfo> apps = pm.queryIntentActivities(mainIntent, 0);
+                          String q = keyword.toLowerCase();
+                          for (ResolveInfo info : apps) {
+                              String pkg = info.activityInfo.packageName.toLowerCase();
+                              String label = info.loadLabel(pm).toString().toLowerCase();
+                              if (pkg.contains(q) || label.contains(q)) {
+                                  Intent launch = pm.getLaunchIntentForPackage(info.activityInfo.packageName);
+                                  if (launch != null) {
+                                      launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                      startActivity(launch);
+                                      return true;
+                                  }
+                              }
+                          }
+                      } catch (Exception ignored) {}
+                      return false;
+                  }
+
+                  @JavascriptInterface
+                  public String getInstalledApps() {
+                      JSONArray arr = new JSONArray();
+                      try {
+                          PackageManager pm = getPackageManager();
+                          Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
+                          mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+                          List<ResolveInfo> apps = pm.queryIntentActivities(mainIntent, 0);
+                          for (ResolveInfo info : apps) {
+                              String pkg = info.activityInfo.packageName;
+                              if (pkg.equals(getPackageName())) continue;
+                              JSONObject obj = new JSONObject();
+                              obj.put("name", info.loadLabel(pm).toString());
+                              obj.put("pkg", pkg);
+                              arr.put(obj);
+                          }
+                      } catch (Exception ignored) {}
+                      return arr.toString();
+                  }
+
+                  @JavascriptInterface
+                  public void launchByPackage(String pkg) {
+                      try {
+                          Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+                          if (launch != null) {
+                              launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              startActivity(launch);
+                          }
+                      } catch (Exception ignored) {}
+                  }
+              }
+          }
+          EOF
+          sed -i "s|PACKAGE_PLACEHOLDER|$PKG_LINE|" "$MAIN_ACT"
       - name: Build APK
         run: |
           cd android
