@@ -5,8 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Smart TV OS Launcher UI</title>
     <script>
-      window.onerror = function(msg, url, line) {
-        document.body.innerHTML = '<div style="background:black;color:#ff5555;padding:30px;font-size:24px;direction:ltr;">ERROR: ' + msg + '<br>Line: ' + line + '</div>';
+      if (!window.queueMicrotask) {
+        window.queueMicrotask = function(cb) { Promise.resolve().then(cb); };
+      }
+      if (!window.ResizeObserver) {
+        window.ResizeObserver = function() { return { observe: function(){}, unobserve: function(){}, disconnect: function(){} }; };
+      }
+      if (!window.IntersectionObserver) {
+        window.IntersectionObserver = function() { return { observe: function(){}, unobserve: function(){}, disconnect: function(){} }; };
+      }
+      if (!window.crypto) window.crypto = {};
+      if (!window.crypto.randomUUID) {
+        window.crypto.randomUUID = function() {
+          return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function(c) {
+            return (c ^ Math.random() * 16 >> c / 4).toString(16);
+          });
+        };
+      }
+      window.onerror = function(msg, url, line, col, err) {
+        document.body.innerHTML = '<div style="background:black;color:#ff5555;padding:30px;font-size:20px;direction:ltr;">ERROR: ' + msg + '<br>Line: ' + line + '<br>Stack: ' + (err && err.stack ? err.stack : '') + '</div>';
       };
     </script>
   </head>
