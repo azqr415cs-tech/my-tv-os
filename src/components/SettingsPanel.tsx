@@ -53,7 +53,7 @@ export function SettingsPanel({ open, onClose, bind, onNavigate, onRequestWifi, 
     brightness, setBrightness, volume, setVolume, muted, setMuted, picture, setPicture,
     currentSsid, pin, connectedBt: connectedBtIds, setConnectedBt, pairedBt: pairedBtIds, setPairedBt,
   } = useApp();
-  const [view, setView] = useState<SectionId | null>(null); const [realNets, setRealNets] = useState<any[]>([]); const refreshWifi = () => { try { const r = JSON.parse((window as any).TvNative?.scanWifi() || "[]"); if (r.length) setRealNets(r); } catch {} }; useEffect(() => { if (open) { refreshWifi(); const id = setInterval(refreshWifi, 3500); return () => clearInterval(id); } }, [open]);
+  const [view, setView] = useState<SectionId | null>('network'); const [realNets, setRealNets] = useState<any[]>([]); const refreshWifi = () => { try { const r = JSON.parse((window as any).TvNative?.scanWifi() || "[]"); if (r.length) setRealNets(r); } catch {} }; useEffect(() => { if (open) { refreshWifi(); const id = setInterval(refreshWifi, 3500); return () => clearInterval(id); } }, [open]);
   const [ram, setRam] = useState(68);
   const [cleaning, setCleaning] = useState(false);
   const [updState, setUpdState] = useState<'idle' | 'checking' | 'found' | 'downloading' | 'installed'>('idle');
@@ -432,4 +432,5 @@ export function SettingsPanel({ open, onClose, bind, onNavigate, onRequestWifi, 
     </div>
   );
 }
+
 

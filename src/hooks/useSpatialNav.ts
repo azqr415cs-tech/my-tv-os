@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+﻿import { useCallback, useEffect, useRef, useState } from 'react';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
@@ -121,7 +121,7 @@ export function useSpatialNav(containerRef: React.RefObject<HTMLElement | null>,
       if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') {
         e.preventDefault();
         move(key.slice(5).toLowerCase() as Dir);
-      } else if (key === 'Enter') {
+      } else if (key === 'Enter' || key === 'Select' || key === ' ' || key === 'DPAD_CENTER' || e.keyCode === 23 || e.keyCode === 13 || e.keyCode === 66) {
         const curId = focusedIdRef.current;
         if (!curId) return;
         const el = (e.target as HTMLElement).ownerDocument?.querySelector<HTMLElement>(
@@ -162,3 +162,4 @@ export function useSpatialNav(containerRef: React.RefObject<HTMLElement | null>,
 
   return { focusedId, focusId, bind, setFocusedId };
 }
+
