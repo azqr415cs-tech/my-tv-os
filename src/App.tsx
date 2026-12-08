@@ -114,7 +114,7 @@ function TV() {
       <div data-nav-disabled={overlay === 'apps' ? undefined : 'true'} style={{ display: overlay === 'apps' ? undefined : 'none' }}>
         <AppsDrawer open={overlay === 'apps'} onClose={() => setOverlay(null)} bind={bind} focusId={focusId} />
       </div>
-      <div data-nav-disabled={overlay === 'settings' ? undefined : 'true'} style={{ display: overlay === 'settings' ? undefined : 'none' }}>
+      <div data-nav-disabled={overlay === 'settings' ? undefined : 'true'} style={{ display: overlay === 'settings' ? 'block' : 'none', position: 'fixed', inset: 0, zIndex: 9999, backgroundColor: 'rgba(7, 10, 18, 0.96)' }}>
         <SettingsPanel open={overlay === 'settings'} onClose={() => { setOverlay(null); setSettingsView(null); }} bind={bind} onNavigate={(s) => setSettingsView(s)} onRequestWifi={(ssid) => setModal({ type: 'wifi', ssid })} onRequestPinSetup={() => setModal({ type: 'pin-setup' })} onRequestPinUnlock={() => setModal({ type: 'pin-unlock' })} />
       </div>
       <ModalHost modal={modal} onClose={() => setModal(null)} bind={bind} focusId={focusId} onPinUnlocked={() => setSettingsView('security')} />
@@ -136,4 +136,5 @@ export default function App() {
     </AppProvider>
   );
 }
+
 
