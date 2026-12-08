@@ -92,7 +92,7 @@ function TV() {
     const target = (e.target as HTMLElement).closest('[data-nav-id]') as HTMLElement | null;
     if (!target) return;
     const navId = target.getAttribute('data-nav-id') || '';
-    if (navId.startsWith('app:') && navId !== 'app:__all' && navId !== 'app:settings') {
+    if (navId === 'status-wifi' || navId === 'status-settings') { e.stopPropagation(); openSettings('network'); return; } if (navId === 'status-bt') { e.stopPropagation(); openSettings('bluetooth'); return; } if (navId.startsWith('app:') && navId !== 'app:__all' && navId !== 'app:settings') {
       e.stopPropagation();
       await handleHomeAction(navId);
     }
@@ -136,3 +136,4 @@ export default function App() {
     </AppProvider>
   );
 }
+
