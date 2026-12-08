@@ -114,9 +114,7 @@ function TV() {
       <div data-nav-disabled={overlay === 'apps' ? undefined : 'true'} style={{ display: overlay === 'apps' ? undefined : 'none' }}>
         <AppsDrawer open={overlay === 'apps'} onClose={() => setOverlay(null)} bind={bind} focusId={focusId} />
       </div>
-      <div data-nav-disabled={overlay === 'settings' ? undefined : 'true'} style={{ display: overlay === 'settings' ? 'block' : 'none', position: 'fixed', inset: 0, zIndex: 9999, backgroundColor: 'rgba(7, 10, 18, 0.96)' }}>
-        <SettingsPanel open={overlay === 'settings'} onClose={() => { setOverlay(null); setSettingsView(null); }} bind={bind} onNavigate={(s) => setSettingsView(s)} onRequestWifi={(ssid) => setModal({ type: 'wifi', ssid })} onRequestPinSetup={() => setModal({ type: 'pin-setup' })} onRequestPinUnlock={() => setModal({ type: 'pin-unlock' })} />
-      </div>
+      {overlay === 'settings' && (<div style={{position:'fixed',inset:0,zIndex:99999,backgroundColor:'#070a12',color:'#fff',padding:'32px',display:'flex',flexDirection:'column',gap:'16px',overflowY:'auto'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><h2 style={{fontSize:'24px',fontWeight:'bold'}}>إعدادات الواي فاي والشبكة</h2><div style={{display:'flex',gap:'10px'}}><button onClick={()=>{try{const r=JSON.parse((window as any).TvNative?.scanWifi()||'[]');alert('تم العثور على '+r.length+' شبكة');setOverlay(null);setTimeout(()=>setOverlay('settings'),50);}catch{}}} style={{padding:'10px 18px',borderRadius:'12px',backgroundColor:'#0ea5e9',color:'#000',fontWeight:'bold'}}>تحديث الشبكات</button><button onClick={()=>(window as any).TvNative?.openWifi()} style={{padding:'10px 18px',borderRadius:'12px',backgroundColor:'#334155',color:'#fff',fontWeight:'bold'}}>واي فاي الشاشة</button><button onClick={()=>setOverlay(null)} style={{padding:'10px 18px',borderRadius:'12px',backgroundColor:'#ef4444',color:'#fff',fontWeight:'bold'}}>إغلاق</button></div></div><div style={{display:'flex',flexDirection:'column',gap:'10px'}}>{(()=>{try{const list=JSON.parse((window as any).TvNative?.scanWifi()||'[]');return list.length?list:[{ssid:'اضغط تحديث الشبكات أو واي فاي الشاشة',strength:3}];}catch{return [{ssid:'اضغط واي فاي الشاشة للاتصال',strength:3}];}})().map((n:any,i:number)=>(<button key={i} onClick={()=>{const p=window.prompt('أدخل رمز شبكة: '+n.ssid);if(p!==null){(window as any).TvNative?.connectWifi(n.ssid,p);setOverlay(null);}}} style={{padding:'16px',borderRadius:'14px',backgroundColor:'#1e293b',border:'1px solid #38bdf8',color:'#fff',textAlign:'right',fontSize:'18px',display:'flex',justifyContent:'space-between'}}><span>{n.ssid}</span><span>اتصال 📶</span></button>))}</div></div>)}
       <ModalHost modal={modal} onClose={() => setModal(null)} bind={bind} focusId={focusId} onPinUnlocked={() => setSettingsView('security')} />
       {toast && <div className="absolute bottom-20 start-1/2 z-[60] -translate-x-1/2 rounded-2xl border border-accent-400/30 bg-ink-850 px-6 py-3.5 text-sm font-semibold text-accent-200">{toast}</div>}
       {pin && <div className="pointer-events-none absolute end-10 bottom-16 z-10 flex items-center gap-1.5 rounded-full border border-mint-500/30 bg-mint-500/10 px-3 py-1.5 text-[11px] font-bold text-mint-400">{t('pinSet').split(' ')[0]}</div>}
@@ -136,5 +134,6 @@ export default function App() {
     </AppProvider>
   );
 }
+
 
 
