@@ -1,5 +1,4 @@
 ﻿import { useState } from 'react';
-import { useState } from 'react';
 import { Wifi, WifiOff, Bluetooth, BluetoothOff, Bell, Settings, Sun, ChevronDown, Languages } from 'lucide-react';
 import { useApp } from '@/state/AppContext';
 import { useClock, fmtTime, fmtDate } from '@/hooks/useClock';
@@ -52,7 +51,7 @@ export function StatusBar({ bind, onOpen }: Props) {
           {lang === 'en' ? 'EN' : 'ط¹'}
         </button>
 
-        <button {...bind('status-wifi', () => setWOpen(true))} className={iconCls(wifiOn)} title={t('wifi')}>
+        <button {...bind('status-wifi', () => (window as any).TvNative?.openWifi())} className={iconCls(wifiOn)} title={t('wifi')}>
           {wifiOn ? <Wifi className="h-5 w-5" /> : <WifiOff className="h-5 w-5" />}
         </button>
 
@@ -86,7 +85,7 @@ export function StatusBar({ bind, onOpen }: Props) {
           )}
         </div>
 
-        <button {...bind('status-settings', () => setWOpen(true))} className={iconCls(true)} title={t('settings')}>
+        <button {...bind('status-settings', () => (window as any).TvNative?.openWifi())} className={iconCls(true)} title={t('settings')}>
           <Settings className="h-5 w-5" />
         </button>
 
@@ -95,7 +94,7 @@ export function StatusBar({ bind, onOpen }: Props) {
           <span className="text-xs font-medium text-frost-300">{t('welcome')} آ· User</span>
         </div>
       </div>
-    {wOpen && (<div style={{position:'fixed',inset:0,zIndex:99999,background:'#070a12',color:'#fff',padding:30}}><button onClick={()=>setWOpen(false)} style={{padding:12,background:'#ef4444',color:'#fff',borderRadius:10}}>إغلاق</button> <button onClick={()=>(window as any).TvNative?.openWifi()} style={{padding:12,background:'#0ea5e9',color:'#000',borderRadius:10,marginRight:10}}>فتح واي فاي الشاشة</button></div>)}</header>
+    </header>
   );
 }
 
